@@ -76,7 +76,7 @@ export function mountConfigurator(stage) {
   const SPIN_PERIOD = 24;
   const TILT_PERIOD = 24;
   const TILT_AMP = 0.55;
-  const RESUME_DELAY = 1000;
+  const RESUME_DELAY = 0;
   const RESUME_RAMP = 1.15;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
