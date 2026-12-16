@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+---
+
+<form id="request-form" class="mt-2 flex w-full max-w-xl flex-col gap-5" novalidate>
+  <label class="flex flex-col gap-2">
+    <span class="text-muted">Имя</span>
+    <input
+      name="name"
+      type="text"
+      required
+      autocomplete="name"
+      class="min-h-14 rounded-2xl border border-navy/15 bg-white px-4 text-ink shadow-[0_8px_30px_rgba(26,46,77,0.04)] outline-none"
+    />
+  </label>
+  <label class="flex flex-col gap-2">
+    <span class="text-muted">Телефон или почта</span>
+    <input
+      name="contact"
+      type="text"
+      required
+      autocomplete="tel"
+      inputmode="text"
+      class="min-h-14 rounded-2xl border border-navy/15 bg-white px-4 text-ink shadow-[0_8px_30px_rgba(26,46,77,0.04)] outline-none"
+    />
+  </label>
+  <label class="flex flex-col gap-2">
+    <span class="text-muted">RAL</span>
+    <input
+      id="request-ral"
+      name="ral"
+      type="text"
+      autocomplete="off"
+      class="min-h-14 rounded-2xl border border-navy/15 bg-white px-4 text-ink shadow-[0_8px_30px_rgba(26,46,77,0.04)] outline-none"
+    />
+  </label>
+  <button
+    type="submit"
+    class="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-navy px-6 text-white"
+  >
+    <Icon name="paper-plane-tilt" />
+    Отправить заявку
+  </button>
+</form>
+
+<p id="request-thanks" hidden class="max-w-xl text-[1.2rem] leading-relaxed" role="status">
+  Заявка отправлена. Мы свяжемся с вами.
+</p>
+
+<script>
+  type ColorDetail = { label?: string; hex?: string };
+
+  const form = document.getElementById('request-form');
+  const thanks = document.getElementById('request-thanks');
+  const ral = document.getElementById('request-ral') as HTMLInputElement | null;
+  const w = window as Window & { __ruscolorColor?: ColorDetail };
+
+  function applyDetail(detail: ColorDetail | undefined) {
+    if (!ral || !detail?.label || ral.dataset.touched === '1') return;
+    ral.value = detail.label;
+  }
+
+  applyDetail(w.__ruscolorColor);
+  document.addEventListener('ruscolor:color', (event) => {
+    applyDetail((event as CustomEvent<ColorDetail>).detail);
+  });
+
+  ral?.addEventListener('input', () => {
+    ral.dataset.touched = '1';
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (form instanceof HTMLFormElement && !form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    if (form) form.hidden = true;
+    if (thanks) thanks.hidden = false;
+  });
+</script>

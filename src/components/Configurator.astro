@@ -1,0 +1,39 @@
+---
+import '../styles/configurator.css';
+---
+
+<div
+  class="cube-stage mt-8 md:mt-10"
+  data-cube-stage
+  role="img"
+  aria-label="Образец порошковой краски. Потяните, чтобы повернуть."
+></div>
+
+<div class="wrap mt-8 md:mt-10">
+  <div class="cfg-panel">
+    <p class="cfg-hint">Потяните образец, чтобы повернуть его.</p>
+    <div id="presets"></div>
+    <div id="colors">
+      <div id="swatches"></div>
+      <div id="ralRow">
+        <input id="ral" type="text" inputmode="text" autocomplete="off" placeholder="RAL 1015 или #2ecc71" aria-label="Код RAL или цвет HEX" />
+        <button id="applyRal" type="button">Применить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountConfigurator } from '../configurator/main.js';
+
+  function start() {
+    const stage = document.querySelector('[data-cube-stage]');
+    if (stage) mountConfigurator(stage);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+import { ICON_WEIGHT } from '../config/icons';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const weightClass = ICON_WEIGHT === 'light' ? 'ph-light' : 'ph';
+---
+
+<i class:list={[weightClass, `ph-${name}`, 'icon', className]} aria-hidden="true"></i>

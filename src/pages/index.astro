@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Block from '../components/Block.astro';
+import Configurator from '../components/Configurator.astro';
+import { sections, splitBlocks } from '../lib/content';
+import type { Block as BlockData } from '../lib/content';
+
+function variantFor(lead: boolean, blocks: BlockData[], block: BlockData): 'lead' | 'deck' | 'body' {
+  if (!lead || block.type !== 'paragraph') return 'body';
+  const firstParagraph = blocks.find((item) => item.type === 'paragraph');
+  return block === firstParagraph ? 'lead' : 'deck';
+}
+---
+
+<Layout>
+  <Header />
+  <main>
+    {sections.map((section, index) => {
+      const chunks = splitBlocks(section.blocks);
+      const lead = index === 0;
+      const titleInFirstFlow = chunks[0]?.kind === 'flow';
+      return (
+        <section
+          id={section.anchor}
+          data-section={section.title}
+          class:list={[
+            index % 2 === 0 ? 'bg-paper' : 'bg-mist',
+            lead ? 'pt-10 pb-16 md:pt-14 md:pb-24' : 'py-16 md:py-24',
+          ]}
+        >
+          {!titleInFirstFlow && (
+            <div class="wrap">
+              <h2 class="max-w-3xl text-[clamp(1.85rem,3.2vw,2.5rem)] font-medium leading-[1.18] tracking-[-0.02em] text-balance">
+                {section.title}
+              </h2>
+            </div>
+          )}
+          {chunks.map((chunk, chunkIndex) => {
+            if (chunk.kind === 'configurator') return <Configurator />;
+            const withTitle = chunkIndex === 0 && titleInFirstFlow;
+            const afterCube = chunks[chunkIndex - 1]?.kind === 'configurator';
+            return (
+              <div class:list={['wrap', afterCube && 'mt-10 md:mt-14']}>
+                {withTitle && lead && (
+                  <p class="mb-5 text-[0.78rem] font-medium tracking-[0.18em] text-muted uppercase">
+                    {section.title}
+                  </p>
+                )}
+                {withTitle && !lead && (
+                  <h2 class="max-w-3xl text-[clamp(1.85rem,3.2vw,2.5rem)] font-medium leading-[1.18] tracking-[-0.02em] text-balance">
+                    {section.title}
+                  </h2>
+                )}
+                <div class:list={['flex flex-col gap-3.5', withTitle && !lead && 'mt-8']}>
+                  {chunk.blocks.map((block) => (
+                    <Block
+                      block={block}
+                      variant={variantFor(lead, chunk.blocks, block)}
+                      align={afterCube ? 'center' : 'start'}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      );
+    })}
+  </main>
+</Layout>

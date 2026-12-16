@@ -1,0 +1,190 @@
+/* Панель управления конфигуратора. Холст — на всю ширину окна, кнопки — в .wrap. */
+
+.cube-stage {
+  width: 100%;
+  height: min(46vh, 520px);
+  min-height: 300px;
+  background: #e7ebf1;
+}
+
+.cube-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.cube-stage canvas:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 40rem) {
+  .cube-stage {
+    height: 88vw;
+    min-height: 280px;
+  }
+}
+
+.cfg-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.cfg-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+#presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+#presets button {
+  min-height: 2.75rem;
+  padding: 0.45rem 1.05rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid rgba(26, 46, 77, 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(26, 46, 77, 0.04);
+}
+
+#presets button:hover {
+  border-color: rgba(26, 46, 77, 0.35);
+}
+
+#presets button.active {
+  background: var(--color-green);
+  color: #102117;
+  border-color: var(--color-green);
+  font-weight: 600;
+}
+
+#colors {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(100%, 34rem);
+}
+
+#swatches {
+  display: flex;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.swatch-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 4.6rem;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid rgba(26, 46, 77, 0.16);
+  border-radius: 0.7rem;
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+  padding: 0;
+  box-shadow: 0 1px 2px rgba(26, 46, 77, 0.05);
+}
+
+.swatch-btn:hover {
+  transform: translateY(-2px);
+}
+
+.swatch-btn.active {
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 1px var(--color-navy);
+}
+
+.swatch-btn .code {
+  flex: 0 0 1.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.62rem, 2.5vw, 0.78rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  background: #f6f7f8;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.swatch-btn .fill {
+  flex: 1 1 auto;
+}
+
+#ralRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+}
+
+#ral {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--color-ink);
+  background: #fff;
+  border: 1px solid rgba(26, 46, 77, 0.16);
+  border-radius: 0.8rem;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(26, 46, 77, 0.04);
+}
+
+#ral:focus {
+  border-color: var(--color-green-dark);
+}
+
+#ral.error {
+  border-color: #c0392b;
+}
+
+#applyRal {
+  min-height: 3.25rem;
+  padding: 0.7rem 1.25rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #102117;
+  background: var(--color-green);
+  border: none;
+  border-radius: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#applyRal:hover {
+  background: #27ae60;
+}
+
+@media (max-width: 30rem) {
+  #ralRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #applyRal,
+  #presets button,
+  .swatch-btn {
+    min-height: 3rem;
+  }
+}
