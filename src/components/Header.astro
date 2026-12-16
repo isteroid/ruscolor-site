@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import { baseUrl } from '../lib/paths';
+---
+
+<header class="sticky top-0 z-20 bg-paper/90 backdrop-blur-md">
+  <div class="wrap flex items-center justify-between gap-4 py-4">
+    <a href={baseUrl} class="inline-flex items-center gap-2 text-[1.15rem] font-semibold tracking-tight text-ink">
+      <Icon name="drop" />
+      RusColor
+    </a>
+    <a
+      href="#zayavka"
+      class="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 text-base text-white md:px-5"
+    >
+      <Icon name="file-text" class="text-[1.15rem]" />
+      Запросить КП
+    </a>
+  </div>
+</header>

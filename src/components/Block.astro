@@ -1,0 +1,81 @@
+---
+import type { Block } from '../lib/content';
+import Icon from './Icon.astro';
+import RequestForm from './RequestForm.astro';
+
+interface Props {
+  block: Block;
+  variant?: 'lead' | 'deck' | 'body';
+  align?: 'start' | 'center';
+}
+
+const { block, variant = 'body', align = 'start' } = Astro.props;
+
+const buttonIcons: Record<string, string> = {
+  'Получить образец': 'swatches',
+  'Запросить КП': 'file-text',
+  'Написать технологу': 'chat-circle-text',
+};
+---
+
+{block.type === 'paragraph' && variant === 'lead' && (
+  <h1 class="max-w-[13em] text-[clamp(2.15rem,4.7vw,3.45rem)] font-medium leading-[1.12] tracking-[-0.025em] text-balance">
+    {block.text}
+  </h1>
+)}
+
+{block.type === 'paragraph' && variant === 'deck' && (
+  <p class="max-w-2xl text-muted">{block.text}</p>
+)}
+
+{block.type === 'paragraph' && variant === 'body' && (
+  <p class="max-w-3xl">{block.text}</p>
+)}
+
+{block.type === 'steps' && (
+  <ol class="mt-4 flex max-w-3xl flex-col gap-8">
+    {block.items.map((item, index) => (
+      <li class="flex items-baseline gap-5">
+        <span class="w-10 shrink-0 text-[1.65rem] font-medium tabular-nums text-navy/45">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <span>{item}</span>
+      </li>
+    ))}
+  </ol>
+)}
+
+{block.type === 'faq' && (
+  <div class="mt-4 flex max-w-3xl flex-col gap-10">
+    {block.items.map((item) => (
+      <div>
+        <h3 class="flex items-start gap-3 text-[1.12rem] font-medium leading-snug md:text-[1.2rem]">
+          <Icon name="question" />
+          <span>{item.q}</span>
+        </h3>
+        <p class="mt-2 pl-9 text-muted">{item.a}</p>
+      </div>
+    ))}
+  </div>
+)}
+
+{block.type === 'buttons' && (
+  <div class:list={['flex flex-wrap gap-3 pt-3', align === 'center' && 'justify-center']}>
+    {block.labels.map((label, index) => (
+      <a
+        href="#zayavka"
+        class:list={[
+          'inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1.02rem] md:min-h-14 md:px-6',
+          index === 0
+            ? 'bg-navy text-white'
+            : 'bg-white text-navy shadow-[0_1px_2px_rgba(26,46,77,0.04)] ring-1 ring-navy/15',
+        ]}
+      >
+        <Icon name={buttonIcons[label] ?? 'arrow-right'} />
+        {label}
+      </a>
+    ))}
+  </div>
+)}
+
+{block.type === 'form' && <RequestForm />}

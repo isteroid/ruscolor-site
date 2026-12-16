@@ -1,0 +1,19 @@
+{
+  "name": "ruscolor-site",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@fontsource/manrope": "^5.2.8",
+    "@phosphor-icons/web": "^2.1.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0"
+  }
+}

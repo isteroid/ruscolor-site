@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@phosphor-icons/web/regular";
+@import "@phosphor-icons/web/light";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1c2430;
+  --color-muted: #5c6778;
+  --color-paper: #ffffff;
+  --color-mist: #f3f4f6;
+  --color-navy: #1a2e4d;
+  --color-green: #2ecc71;
+  --color-green-dark: #249b58;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 18px;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 48rem) {
+  body {
+    font-size: 20px;
+  }
+}
+
+section {
+  scroll-margin-top: 5.5rem;
+}
+
+.wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .wrap {
+    padding-inline: 2.5rem;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  font-size: 1.35rem;
+  line-height: 1;
+  flex: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 3px;
+}
