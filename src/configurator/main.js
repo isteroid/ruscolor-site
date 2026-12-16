@@ -25,58 +25,33 @@ export function mountConfigurator(stage) {
 
   const scene = new THREE.Scene();
 
-  /* ------------------------------------------------------------------
-   *  ДИАГОНАЛЬНЫЙ ГРАДИЕНТНЫЙ ФОН (7 полос, 4 цвета: a b a c a d a)
-   * ------------------------------------------------------------------ */
-  function createGradientBackground() {
-    const canvas = document.createElement('canvas');
-    const size = 1024;
-    canvas.width = size;
-    canvas.height = size;
-
-    const ctx = canvas.getContext('2d');
-
-    // 4 базовых цвета
-    const colors = {
-      a: '#ffffff',
-      b: '#c58888',
-      c: '#7192c8',
-      d: '#1a2e4d',
-    };
-
-    // Последовательность из цветов:
-    const sequence = [colors.a, colors.a, colors.a, colors.b, colors.c, colors.a];
-
-    // Диагональный градиент: от левого-верхнего угла к правому-нижнему
-    const grad = ctx.createLinearGradient(0, 0, size, size);
-
-    const n = sequence.length;
-    for (let i = 0; i < n; i++) {
-      grad.addColorStop(i / (n - 1), sequence[i]);
-    }
-
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-
-    return texture;
-  }
-
-  scene.background = createGradientBackground();
+  /* Фон сцены — тот же цвет, что у страницы (body), без градиента. */
+  const pageColor = new THREE.Color(getComputedStyle(document.body).backgroundColor);
+  scene.background = pageColor;
+  renderer.setClearColor(pageColor, 1);
 
   const camera = new THREE.PerspectiveCamera(33, 1, 0.01, 10);
-  camera.position.set(0, 0, 0.25);
   camera.lookAt(0, 0, 0);
 
   setupLighting(scene);
+
+  /* Радиус описанной сферы куба: половина пространственной диагонали.
+     Камера отодвигается так, чтобы сфера влезла и в вертикальный, и в
+     горизонтальный угол обзора — куб целиком виден при любом повороте. */
+  const SIZE_CM = 0.10;
+  const RADIUS  = 0.006;
+  const BOUNDS_RADIUS = (SIZE_CM * Math.sqrt(3)) / 2;
+  const FIT_PADDING = 1.025;
 
   function resize() {
     const w = stage.clientWidth || 1;
     const h = stage.clientHeight || 1;
     camera.aspect = w / h;
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5);
+    const tanH = tanV * camera.aspect;
+    const distance = (FIT_PADDING * BOUNDS_RADIUS) / Math.min(tanV, tanH);
+    camera.position.set(0, 0, distance);
+    camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
@@ -88,28 +63,59 @@ export function mountConfigurator(stage) {
   /* ==================================================================
    *  КУБ
    * ================================================================== */
-  const SIZE_CM = 0.10;
-  const RADIUS  = 0.006;
-
   const geometry = new RoundedBoxGeometry(SIZE_CM, SIZE_CM, SIZE_CM, 6, RADIUS);
   const material = createMaterial();
   const cube = new THREE.Mesh(geometry, material);
   scene.add(cube);
 
   /* ==================================================================
-   *  ВРАЩЕНИЕ КУБА МЫШЬЮ
+   *  ВРАЩЕНИЕ: МЕДЛЕННЫЙ ПОКОЙ + ЖЕСТ МЫШЬЮ
+   *  Один оборот вокруг Y за 24 с и мягкое покачивание по X.
+   *  Пока тянут куб и ещё 3 с после — автоповорот на паузе.
    * ================================================================== */
+  const SPIN_PERIOD = 24;
+  const TILT_PERIOD = 24;
+  const TILT_AMP = 0.55;
+  const RESUME_DELAY = 3000;
+  const RESUME_RAMP = 1.15;
+
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reduceMotion = motionQuery.matches;
+  motionQuery.addEventListener?.('change', () => { reduceMotion = motionQuery.matches; });
+
   let isDown = false, prevX = 0, prevY = 0;
+  let userX = 0, userY = 0;
+  let spin = 0, tiltPhase = 0, ease = 0;
+  let lastInteraction = 0;
+
+  function applyPose() {
+    cube.rotation.y = userY + spin;
+    cube.rotation.x = userX + Math.sin(tiltPhase) * TILT_AMP;
+    cube.rotation.z = 0;
+  }
+
+  function noteInteraction() {
+    lastInteraction = performance.now();
+    ease = 0;
+  }
+
   renderer.domElement.addEventListener('pointerdown', (e) => {
     isDown = true; prevX = e.clientX; prevY = e.clientY;
+    noteInteraction();
     try { renderer.domElement.setPointerCapture(e.pointerId); } catch { /* старые браузеры */ }
   });
-  addEventListener('pointerup', () => { isDown = false; });
+  addEventListener('pointerup', () => {
+    if (!isDown) return;
+    isDown = false;
+    noteInteraction();
+  });
   addEventListener('pointermove', (e) => {
     if (!isDown) return;
-    cube.rotation.y += (e.clientX - prevX) * 0.008;
-    cube.rotation.x += (e.clientY - prevY) * 0.008;
+    userY += (e.clientX - prevX) * 0.008;
+    userX += (e.clientY - prevY) * 0.008;
     prevX = e.clientX; prevY = e.clientY;
+    noteInteraction();
+    applyPose();
   });
 
   /* ==================================================================
@@ -274,7 +280,22 @@ export function mountConfigurator(stage) {
   renderSwatches();
   publishColor(queue[0].code, queue[0].hex);
 
-  renderer.setAnimationLoop(() => {
+  let prevTime = null;
+  renderer.setAnimationLoop((time) => {
+    const now = time / 1000;
+    const dt = prevTime == null ? 0 : Math.min(0.05, now - prevTime);
+    prevTime = now;
+
+    const idle = !reduceMotion && !isDown && (performance.now() - lastInteraction) >= RESUME_DELAY;
+    if (idle) {
+      ease = Math.min(1, ease + dt / RESUME_RAMP);
+      const k = ease * ease * (3 - 2 * ease);
+      spin += (Math.PI * 2 / SPIN_PERIOD) * k * dt;
+      tiltPhase += (Math.PI * 2 / TILT_PERIOD) * k * dt;
+    } else {
+      ease = 0;
+    }
+    applyPose();
     renderer.render(scene, camera);
   });
 }
