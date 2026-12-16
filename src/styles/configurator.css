@@ -2,8 +2,8 @@
 
 .cube-stage {
   width: 100%;
-  height: min(46vh, 520px);
-  min-height: 300px;
+  height: min(69vh, 780px);
+  min-height: 450px;
   background: #e7ebf1;
 }
 
@@ -22,8 +22,8 @@
 
 @media (max-width: 40rem) {
   .cube-stage {
-    height: 88vw;
-    min-height: 280px;
+    height: 132vw;
+    min-height: 420px;
   }
 }
 
