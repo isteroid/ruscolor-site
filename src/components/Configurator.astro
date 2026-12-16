@@ -1,13 +1,18 @@
 ---
+import Icon from './Icon.astro';
 import '../styles/configurator.css';
 ---
 
-<div
-  class="cube-stage"
-  data-cube-stage
-  role="img"
-  aria-label="Образец порошковой краски. Потяните, чтобы повернуть."
-></div>
+<div class="cube-stage" data-cube-stage>
+  <div class="cube-zoom">
+    <button type="button" data-zoom="in" aria-label="Приблизить">
+      <Icon name="plus" />
+    </button>
+    <button type="button" data-zoom="out" aria-label="Отдалить" disabled>
+      <Icon name="minus" />
+    </button>
+  </div>
+</div>
 
 <div class="wrap">
   <div class="cfg-panel">
