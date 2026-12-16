@@ -50,11 +50,8 @@ const buttonIcons: Record<string, string> = {
   <div class="mt-4 flex max-w-3xl flex-col gap-10">
     {block.items.map((item) => (
       <div>
-        <h3 class="flex items-start gap-3 text-[1.12rem] font-medium leading-snug md:text-[1.2rem]">
-          <Icon name="question" />
-          <span>{item.q}</span>
-        </h3>
-        <p class="mt-2 pl-9 text-muted">{item.a}</p>
+        <h3 class="text-[1.12rem] font-semibold leading-snug md:text-[1.2rem]">{item.q}</h3>
+        <p class="mt-2 text-muted">{item.a}</p>
       </div>
     ))}
   </div>
