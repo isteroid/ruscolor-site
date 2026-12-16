@@ -34,9 +34,18 @@ import Icon from './Icon.astro';
       class="min-h-14 rounded-2xl border border-navy/15 bg-white px-4 text-ink shadow-[0_8px_30px_rgba(26,46,77,0.04)] outline-none"
     />
   </label>
+  <div hidden>
+    <label>
+      Сайт
+      <input name="website" type="text" tabindex="-1" autocomplete="off" value="" />
+    </label>
+  </div>
+  <p id="request-error" hidden class="text-[1.05rem] leading-relaxed text-[#8f2d2d]" role="alert">
+    Не получилось отправить заявку. Попробуйте ещё раз.
+  </p>
   <button
     type="submit"
-    class="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-navy px-6 text-white"
+    class="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-navy px-6 text-white disabled:cursor-wait disabled:opacity-60"
   >
     <Icon name="paper-plane-tilt" />
     Отправить заявку
@@ -48,12 +57,26 @@ import Icon from './Icon.astro';
 </p>
 
 <script>
+  import { LEADS_ENDPOINT } from '../config/site';
+  import { buildLeadPayload, sendLead } from '../lib/leads';
+
   type ColorDetail = { label?: string; hex?: string };
+  type PresetDetail = { id?: string; name?: string };
+  type LeadWindow = Window & {
+    __ruscolorColor?: ColorDetail;
+    __ruscolorPreset?: PresetDetail;
+    __ruscolorPage?: string;
+  };
 
   const form = document.getElementById('request-form');
   const thanks = document.getElementById('request-thanks');
+  const error = document.getElementById('request-error');
   const ral = document.getElementById('request-ral') as HTMLInputElement | null;
-  const w = window as Window & { __ruscolorColor?: ColorDetail };
+  const submit = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+  const website = form?.querySelector('input[name="website"]') as HTMLInputElement | null;
+  const nameInput = form?.querySelector('input[name="name"]') as HTMLInputElement | null;
+  const contactInput = form?.querySelector('input[name="contact"]') as HTMLInputElement | null;
+  const w = window as LeadWindow;
 
   function applyDetail(detail: ColorDetail | undefined) {
     if (!ral || !detail?.label || ral.dataset.touched === '1') return;
@@ -69,13 +92,46 @@ import Icon from './Icon.astro';
     ral.dataset.touched = '1';
   });
 
-  form?.addEventListener('submit', (event) => {
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest('[data-lead]');
+    const page = link?.getAttribute('data-lead');
+    if (page) w.__ruscolorPage = page;
+  });
+
+  let sending = false;
+
+  form?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (form instanceof HTMLFormElement && !form.checkValidity()) {
+    if (!(form instanceof HTMLFormElement) || sending) return;
+    if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
-    if (form) form.hidden = true;
-    if (thanks) thanks.hidden = false;
+
+    sending = true;
+    if (error) error.hidden = true;
+    if (submit) submit.disabled = true;
+
+    try {
+      await sendLead(
+        LEADS_ENDPOINT,
+        buildLeadPayload({
+          name: nameInput?.value ?? '',
+          contact: contactInput?.value ?? '',
+          website: website?.value ?? '',
+          ral: ral?.value ?? '',
+          finish: w.__ruscolorPreset?.name ?? '',
+          page: w.__ruscolorPage,
+        }),
+      );
+      form.hidden = true;
+      if (thanks) thanks.hidden = false;
+    } catch {
+      if (error) error.hidden = false;
+      if (submit) submit.disabled = false;
+      sending = false;
+    }
   });
 </script>
