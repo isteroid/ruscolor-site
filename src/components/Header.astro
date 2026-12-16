@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { LEAD_PAGE_BY_LABEL } from '../config/site';
 import { baseUrl } from '../lib/paths';
 ---
 
@@ -11,6 +12,7 @@ import { baseUrl } from '../lib/paths';
     </a>
     <a
       href="#zayavka"
+      data-lead={LEAD_PAGE_BY_LABEL['Запросить КП']}
       class="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-4 text-base text-white md:px-5"
     >
       <Icon name="file-text" class="text-[1.15rem]" />

@@ -127,6 +127,12 @@ export function mountConfigurator(stage) {
     presetButtons.set(preset.id, btn);
   }
 
+  function publishPreset(preset) {
+    const detail = { id: preset.id, name: preset.name };
+    window.__ruscolorPreset = detail;
+    document.dispatchEvent(new CustomEvent('ruscolor:preset', { detail }));
+  }
+
   function selectPreset(id) {
     const preset = PRESETS.find(p => p.id === id);
     if (!preset) return;
@@ -134,6 +140,7 @@ export function mountConfigurator(stage) {
       btn.classList.toggle('active', pid === id);
     }
     applyPreset(material, preset.params);
+    publishPreset(preset);
   }
 
   /* ==================================================================

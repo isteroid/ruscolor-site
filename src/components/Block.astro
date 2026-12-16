@@ -1,5 +1,6 @@
 ---
 import type { Block } from '../lib/content';
+import { LEAD_PAGE_BY_LABEL } from '../config/site';
 import Icon from './Icon.astro';
 import RequestForm from './RequestForm.astro';
 
@@ -64,6 +65,7 @@ const buttonIcons: Record<string, string> = {
     {block.labels.map((label, index) => (
       <a
         href="#zayavka"
+        data-lead={LEAD_PAGE_BY_LABEL[label]}
         class:list={[
           'inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[1.02rem] md:min-h-14 md:px-6',
           index === 0
